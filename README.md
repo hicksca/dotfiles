@@ -8,6 +8,7 @@ This repository holds my NixOS and home-manager configuration, along with a Neov
 
 ```
 .
+├── bootstrap.sh          # Links the configuration into place
 ├── config/
 │   └── nvim/             # Neovim configuration
 ├── configuration.nix     # NixOS system configuration
@@ -25,14 +26,15 @@ This repository holds my NixOS and home-manager configuration, along with a Neov
 
 `config/nvim/` is a plain Neovim configuration that works on any machine with Neovim installed, with or without Nix. It indents with 4 spaces, keeps undo history across sessions, shows line numbers in code files but not prose, and creates missing parent directories when saving a file to a new path. It also keeps the background transparent so the terminal's own background shows through, reapplying this whenever a colorscheme is loaded.
 
-## Neovim setup
+## Setup
 
-Neovim reads its configuration from `~/.config/nvim`, so link that path to the repository copy:
+Run `bootstrap.sh` from the worktree you want to link, normally `main`:
 
 ```bash
-mkdir -p ~/.config
-ln -s ~/code/github.com/hicksca/dotfiles/main/config/nvim ~/.config/nvim
+./bootstrap.sh
 ```
+
+On NixOS it links `configuration.nix` and `home-manager/cah-home-manager.nix` into `/etc/nixos`, which needs `sudo`. On every system it links `config/nvim` to `~/.config/nvim`. Existing files are moved aside with a `.bak` timestamp suffix instead of being overwritten, and the script can be run again at any time. After linking on NixOS, rebuild the system to apply the configuration.
 
 ## License
 
