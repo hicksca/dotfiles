@@ -13,7 +13,8 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.initrd.luks.devices."luks-2247a3ec-2387-4931-8361-0a30531e6cf0".device = "/dev/disk/by-uuid/2247a3ec-2387-4931-8361-0a30531e6cf0";
-  networking.hostName = "gort"; 
+  networking.hostName = "gort";
+  networking.domain = "local.hicksca.dev";
 
   # Enable networking
   networking.networkmanager.enable = true;
