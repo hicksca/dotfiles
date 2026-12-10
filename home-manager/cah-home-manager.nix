@@ -8,8 +8,9 @@ in
 
     # List your user-specific packages here
     home.packages = with pkgs; [
+      discord
+      # Tools
       kubectl
-      talosctl
     ];
 
     # Git configuration
