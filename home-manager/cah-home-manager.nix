@@ -74,6 +74,7 @@ in
     programs.zsh = {
       enable = true;
       autocd = true;
+      defaultKeymap = "emacs";
       shellAliases = {
         nv = "nvim";
       };
