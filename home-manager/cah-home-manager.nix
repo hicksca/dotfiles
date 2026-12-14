@@ -13,6 +13,7 @@ in
 
     # List your user-specific packages here
     home.packages = with pkgs; [
+      ghostty
       discord
       vicinae
       gnomeExtensions.vicinae
@@ -58,7 +59,18 @@ in
         switch-input-source = [ ];
         switch-input-source-backward = [ ];
       };
+
+      # Default terminal (legacy GNOME key)
+      "org/gnome/desktop/default-applications/terminal" = {
+        exec = "ghostty";
+        exec-arg = "-e";
+      };
     };
+
+    # Default terminal for xdg-terminal-exec (Ctrl+Alt+T on current GNOME)
+    xdg.configFile."xdg-terminals.list".text = ''
+      com.mitchellh.ghostty.desktop
+    '';
 
     programs.vicinae = {
       enable = true;
@@ -119,6 +131,7 @@ in
     home.sessionVariables = {
       EDITOR = "nvim";
       VISUAL = "nvim";
+      TERMINAL = "ghostty";
     };
 
     # Shell configuration
@@ -136,6 +149,7 @@ in
       };
       initContent = ''
         	PROMPT='%n : %~ > '
+            export GPG_TTY=$(tty)
       '';
     };
 
