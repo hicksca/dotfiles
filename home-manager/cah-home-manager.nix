@@ -39,14 +39,14 @@ in
         ];
       };
 
-      # Windows/Cmd + Space toggles the Vicinae launcher
+      # Super + Space toggles the Vicinae launcher
       "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae" = {
         name = "Vicinae";
         command = "vicinae vicinae://toggle";
         binding = "<Super>space";
       };
 
-      # Windows/Cmd + Shift + C opens Vicinae clipboard history
+      # Super + Shift + C opens Vicinae clipboard history
       "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard" = {
         name = "Vicinae Clipboard History";
         command = "vicinae vicinae://launch/clipboard/history";
