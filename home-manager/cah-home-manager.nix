@@ -15,15 +15,27 @@ in
     home.packages = with pkgs; [
       discord
       vicinae
+      gnomeExtensions.vicinae
       # Tools
       kubectl
     ];
 
     dconf.settings = {
-      # Register the custom shortcut with GNOME
+      # Enable GNOME Shell extensions (this list replaces the whole setting)
+      "org/gnome/shell" = {
+        disable-user-extensions = false;
+        enabled-extensions = [
+          "clipboard-indicator@tudmotu.com"
+          "tilingshell@ferrarodomenico.com"
+          pkgs.gnomeExtensions.vicinae.extensionUuid
+        ];
+      };
+
+      # Register the custom shortcuts with GNOME
       "org/gnome/settings-daemon/plugins/media-keys" = {
         custom-keybindings = [
           "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
+          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard/"
         ];
       };
 
@@ -32,6 +44,13 @@ in
         name = "Vicinae";
         command = "vicinae vicinae://toggle";
         binding = "<Super>space";
+      };
+
+      # Windows/Cmd + Shift + C opens Vicinae clipboard history
+      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard" = {
+        name = "Vicinae Clipboard History";
+        command = "vicinae vicinae://launch/clipboard/history";
+        binding = "<Super><Shift>c";
       };
 
       # Release Super+Space from GNOME's keyboard layout switcher
