@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports =
@@ -6,8 +6,7 @@
       /etc/nixos/hardware-configuration.nix
       <home-manager/nixos>
       ./home-manager/cah-home-manager.nix
-    ];
-
+    ]
     ++ lib.optional (builtins.pathExists /etc/nixos/local.nix) /etc/nixos/local.nix;
 
   # Bootloader.
