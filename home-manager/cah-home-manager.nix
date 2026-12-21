@@ -55,6 +55,7 @@ in
           custom-keybindings = [
             "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
             "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard/"
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ghostty/"
           ];
         };
 
@@ -70,6 +71,13 @@ in
           name = "Vicinae Clipboard History";
           command = "vicinae vicinae://launch/clipboard/history";
           binding = "<Super><Shift>c";
+        };
+
+        # Super + T opens Ghostty
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/ghostty" = {
+          name = "Ghostty";
+          command = "ghostty";
+          binding = "<Super>t";
         };
 
         # Release Super+Space from GNOME's keyboard layout switcher;
@@ -95,12 +103,12 @@ in
           value = [ "<Super><Shift>${n}" ];
         });
 
-        # Fixed set of 9 workspaces so Super+N always maps to workspace N
+        # Fixed set of 4 workspaces so Super+N always maps to workspace N
         "org/gnome/mutter" = {
           dynamic-workspaces = false;
         };
         "org/gnome/desktop/wm/preferences" = {
-          num-workspaces = 9;
+          num-workspaces = 4;
         };
 
         # Default terminal (legacy GNOME key)
