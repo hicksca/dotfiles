@@ -9,6 +9,10 @@
     ]
     ++ lib.optional (builtins.pathExists /etc/nixos/local.nix) /etc/nixos/local.nix;
 
+
+  # Kernal settings
+  boot.kernelPackages = pkgs.linuxPackages_testing;
+
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
