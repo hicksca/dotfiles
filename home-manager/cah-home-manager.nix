@@ -21,51 +21,94 @@ in
       kubectl
     ];
 
-    dconf.settings = {
-      # Enable GNOME Shell extensions (this list replaces the whole setting)
-      "org/gnome/shell" = {
-        disable-user-extensions = false;
-        enabled-extensions = [
-          "clipboard-indicator@tudmotu.com"
-          "tilingshell@ferrarodomenico.com"
-          pkgs.gnomeExtensions.vicinae.extensionUuid
-        ];
-      };
+    dconf.settings =
+      let
+        ws = builtins.genList (i: toString (i + 1)) 9;
+        forWs = f: builtins.listToAttrs (map f ws);
+      in
+      {
+        # Enable GNOME Shell extensions (this list replaces the whole setting)
+        "org/gnome/shell" = {
+          disable-user-extensions = false;
+          enabled-extensions = [
+            "clipboard-indicator@tudmotu.com"
+            "tilingshell@ferrarodomenico.com"
+            pkgs.gnomeExtensions.vicinae.extensionUuid
+          ];
+        };
 
-      # Register the custom shortcuts with GNOME
-      "org/gnome/settings-daemon/plugins/media-keys" = {
-        custom-keybindings = [
-          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
-          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard/"
-        ];
-      };
+        # Super+Shift+P opens the screenshot UI (Print still works);
+        # release Super+1..9 from GNOME's pinned-app launchers
+        "org/gnome/shell/keybindings" = {
+          show-screenshot-ui = [
+            "Print"
+            "<Super><Shift>p"
+          ];
+        }
+        // forWs (n: {
+          name = "switch-to-application-${n}";
+          value = [ ];
+        });
 
-      # Super + Space toggles the Vicinae launcher
-      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae" = {
-        name = "Vicinae";
-        command = "vicinae vicinae://toggle";
-        binding = "<Super>space";
-      };
+        # Register the custom shortcuts with GNOME
+        "org/gnome/settings-daemon/plugins/media-keys" = {
+          custom-keybindings = [
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae/"
+            "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard/"
+          ];
+        };
 
-      # Super + Shift + C opens Vicinae clipboard history
-      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard" = {
-        name = "Vicinae Clipboard History";
-        command = "vicinae vicinae://launch/clipboard/history";
-        binding = "<Super><Shift>c";
-      };
+        # Super + Space toggles the Vicinae launcher
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae" = {
+          name = "Vicinae";
+          command = "vicinae vicinae://toggle";
+          binding = "<Super>space";
+        };
 
-      # Release Super+Space from GNOME's keyboard layout switcher
-      "org/gnome/desktop/wm/keybindings" = {
-        switch-input-source = [ ];
-        switch-input-source-backward = [ ];
-      };
+        # Super + Shift + C opens Vicinae clipboard history
+        "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/vicinae-clipboard" = {
+          name = "Vicinae Clipboard History";
+          command = "vicinae vicinae://launch/clipboard/history";
+          binding = "<Super><Shift>c";
+        };
 
-      # Default terminal (legacy GNOME key)
-      "org/gnome/desktop/default-applications/terminal" = {
-        exec = "ghostty";
-        exec-arg = "-e";
+        # Release Super+Space from GNOME's keyboard layout switcher;
+        # Super+N switches workspace, Super+Shift+N moves the focused window there,
+        # Super+Shift+Left/Right moves the focused window to the adjacent workspace
+        "org/gnome/desktop/wm/keybindings" = {
+          switch-input-source = [ ];
+          switch-input-source-backward = [ ];
+
+          move-to-workspace-left = [ "<Super><Shift>Left" ];
+          move-to-workspace-right = [ "<Super><Shift>Right" ];
+
+          # These own Super+Shift+Left/Right by default; shift them to add Ctrl
+          move-to-monitor-left = [ "<Super><Shift><Control>Left" ];
+          move-to-monitor-right = [ "<Super><Shift><Control>Right" ];
+        }
+        // forWs (n: {
+          name = "switch-to-workspace-${n}";
+          value = [ "<Super>${n}" ];
+        })
+        // forWs (n: {
+          name = "move-to-workspace-${n}";
+          value = [ "<Super><Shift>${n}" ];
+        });
+
+        # Fixed set of 9 workspaces so Super+N always maps to workspace N
+        "org/gnome/mutter" = {
+          dynamic-workspaces = false;
+        };
+        "org/gnome/desktop/wm/preferences" = {
+          num-workspaces = 9;
+        };
+
+        # Default terminal (legacy GNOME key)
+        "org/gnome/desktop/default-applications/terminal" = {
+          exec = "ghostty";
+          exec-arg = "-e";
+        };
       };
-    };
 
     # Default terminal for xdg-terminal-exec (Ctrl+Alt+T on current GNOME)
     xdg.configFile."xdg-terminals.list".text = ''
