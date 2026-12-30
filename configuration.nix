@@ -11,7 +11,7 @@
 
 
   # Kernal settings
-  boot.kernelPackages = pkgs.linuxPackages_testing;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
@@ -102,6 +102,7 @@
     hut
     # computer related stuff
     chromium
+    ladybird
     gnome-tweaks
     gnome-browser-connector
     slack
