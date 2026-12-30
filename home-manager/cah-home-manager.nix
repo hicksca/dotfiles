@@ -143,10 +143,28 @@ in
         alias.ci = "commit";
         alias.st = "status";
 
+        # Worktrees: git wa <name> [base] adds ../<name> on a new branch
+        # off base (default main). git wd <name> removes that worktree and
+        # its local branch only; nothing here touches a remote.
+        alias.wl = "worktree list";
+        alias.wa = ''!f() { root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); base=main; [ -n "$2" ] && base=$2; git worktree add "$root/$1" -b "$1" "$base"; }; f'';
+        alias.wd = ''!f() { root=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); case "$PWD" in "$root/$1"|"$root/$1"/*) echo "run this from another worktree" >&2; return 1;; esac; git worktree remove "$root/$1" && git branch -d "$1"; }; f'';
+
         init.defaultBranch = "main";
         push.autoSetupRemote = true;
-
       };
+
+      # Per-directory settings; edit the contents to taste
+      includes = [
+        {
+          condition = "gitdir:~/code/github.com/hicksca/";
+          contents.user.email = "carl@hicksca.dev";
+        }
+        {
+          condition = "gitdir:~/code/tangled.org/hicksca.dev/";
+          contents.user.email = "carl@hicksca.dev";
+        }
+      ];
     };
 
     # Tmux configuration
@@ -197,10 +215,45 @@ in
         dots = "$HOME/.config";
         code = "$HOME/code";
         gh = "$HOME/code/github.com";
+        hicksca = "$HOME/code/github.com/hicksca";
+        "hicksca.dev" = "$HOME/code/tangled.org/hicksca.dev";
       };
       initContent = ''
-        	PROMPT='%n : %~ > '
-            export GPG_TTY=$(tty)
+        PROMPT='%n : %~ > '
+        export GPG_TTY=$(tty)
+
+        # Remote URL for repo $1, chosen by the current directory
+        _repo_url() {
+          case $PWD in
+            $HOME/code/github.com/hicksca|$HOME/code/github.com/hicksca/*)
+              print -r -- "git@github.com:hicksca/$1" ;;
+            $HOME/code/tangled.org/hicksca.dev|$HOME/code/tangled.org/hicksca.dev/*)
+              print -r -- "hicksca.dev@tangled.org:hicksca.dev/$1" ;;
+            *)
+              print -u2 "no remote rule for $PWD"; return 1 ;;
+          esac
+        }
+
+        # gclone <repo>: bare clone in <repo>/.bare plus a worktree for
+        # the default branch, remote picked from the current directory
+        gclone() {
+          local name=$1 url branch
+          url=$(_repo_url "$name") || return
+          git clone --bare "$url" "$name/.bare" || return
+          echo "gitdir: ./.bare" > "$name/.git"
+          git -C "$name" config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+          git -C "$name" fetch origin
+          branch=$(git -C "$name" symbolic-ref --short HEAD)
+          git -C "$name" worktree add "$branch" "$branch"
+          git -C "$name/$branch" branch --set-upstream-to="origin/$branch"
+        }
+
+        # gorigin <repo>: add origin to the current repo for <repo>
+        gorigin() {
+          local url
+          url=$(_repo_url "$1") || return
+          git remote add origin "$url"
+        }
       '';
     };
 
@@ -223,9 +276,6 @@ in
         AddKeysToAgent = "yes";
       };
     };
-
-    # Ensure GPG_TTY is set correctly
-    home.sessionVariables.GPG_TTY = "xterm-256color";
 
   };
 }
